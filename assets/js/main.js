@@ -5,6 +5,8 @@
   function save(key, value) { try { localStorage.setItem(key,String(value)); } catch(e) {} }
   function init() {
     root.classList.add('js');
+    /* Telas de toque: habilita o estado :active (feedback ao tocar) no iOS/Safari */
+    document.addEventListener('touchstart', function () {}, { passive: true });
     root.setAttribute('data-theme', read('pulso-tema','dark') === 'light' ? 'light' : 'dark');
 
     var themeButton=document.querySelector('.theme-toggle');
@@ -69,31 +71,42 @@
       applyContrast();
     }
 
-    /* Carrossel com setas e botões numerados estáveis */
+    /* Carrossel: passagem automática em loop, fade, setas, botões numerados e pausar/retomar */
     var carousel=document.querySelector('[data-carousel]');
     if(carousel) {
       var slides=Array.prototype.slice.call(carousel.querySelectorAll('[data-carousel-slide]'));
       var prev=carousel.querySelector('[data-carousel-prev]'), next=carousel.querySelector('[data-carousel-next]');
       var dots=Array.prototype.slice.call(carousel.querySelectorAll('[data-carousel-to]'));
-      var status=carousel.querySelector('[data-carousel-status]'), current=0, timer=null;
+      var toggle=carousel.querySelector('[data-carousel-toggle]');
+      var status=carousel.querySelector('[data-carousel-status]'), current=0, timer=null, INTERVALO=6000;
       var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var userPaused=reduce; /* quem prefere menos movimento começa pausado; pode retomar no botão */
       function show(index){
         if(!slides.length)return;
         current=(index+slides.length)%slides.length;
-        slides.forEach(function(slide,i){var active=i===current;slide.hidden=!active;slide.setAttribute('aria-hidden',String(!active));});
+        slides.forEach(function(slide,i){var active=i===current;slide.classList.toggle('is-active',active);slide.setAttribute('aria-hidden',String(!active));});
         dots.forEach(function(dot,i){dot.setAttribute('aria-current',String(i===current));dot.setAttribute('aria-pressed',String(i===current));});
         if(status)status.textContent='Foto '+(current+1)+' de '+slides.length;
       }
       function stop(){if(timer)clearInterval(timer);timer=null;}
-      function start(){stop();if(!reduce&&slides.length>1)timer=setInterval(function(){show(current+1);},6500);}
+      function start(){stop();if(!userPaused&&slides.length>1)timer=setInterval(function(){show(current+1);},INTERVALO);}
+      function drawToggle(){
+        if(!toggle)return;
+        var label=userPaused?'Retomar passagem automática':'Pausar passagem automática';
+        toggle.setAttribute('data-playing',String(!userPaused));
+        toggle.setAttribute('aria-label',label);toggle.title=label;
+        var t=toggle.querySelector('.carousel-toggle-text');if(t)t.textContent=userPaused?'Reproduzir':'Pausar';
+        if(status)status.setAttribute('aria-live',userPaused?'polite':'off');
+      }
       if(slides.length&&prev&&next){
         prev.addEventListener('click',function(){show(current-1);start();});
         next.addEventListener('click',function(){show(current+1);start();});
         dots.forEach(function(dot){dot.addEventListener('click',function(){show(Number(dot.getAttribute('data-carousel-to')));start();});});
+        if(toggle)toggle.addEventListener('click',function(){userPaused=!userPaused;drawToggle();start();});
         carousel.addEventListener('mouseenter',stop);carousel.addEventListener('mouseleave',start);
         carousel.addEventListener('focusin',stop);carousel.addEventListener('focusout',function(e){if(!carousel.contains(e.relatedTarget))start();});
         carousel.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){e.preventDefault();show(current-1);start();}else if(e.key==='ArrowRight'){e.preventDefault();show(current+1);start();}});
-        show(0);start();
+        drawToggle();show(0);start();
       }
     }
   }

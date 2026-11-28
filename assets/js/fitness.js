@@ -40,14 +40,46 @@
     });
   }
 
-  var exercisesDefault = [
-    { id: 'e1', name: 'Agachamento livre', group: 'Pernas', level: 'Iniciante', duration: 12, description: 'Mantenha o tronco firme e desça até onde sua mobilidade permitir.' },
-    { id: 'e2', name: 'Flexão de braços', group: 'Peito', level: 'Iniciante', duration: 8, description: 'Alinhe cabeça, tronco e quadril durante o movimento.' },
-    { id: 'e3', name: 'Remada unilateral', group: 'Costas', level: 'Intermediário', duration: 10, description: 'Puxe o cotovelo em direção ao quadril sem girar o tronco.' },
-    { id: 'e4', name: 'Desenvolvimento', group: 'Ombros', level: 'Intermediário', duration: 10, description: 'Use uma carga controlável e evite arquear a lombar.' },
-    { id: 'e5', name: 'Prancha', group: 'Abdômen', level: 'Iniciante', duration: 3, description: 'Contraia o abdômen e mantenha o corpo alinhado.' },
-    { id: 'e6', name: 'Levantamento terra', group: 'Pernas', level: 'Avançado', duration: 12, description: 'Priorize a técnica e mantenha a coluna neutra.' }
-  ];
+  var LEGACY_GROUPS = { 'Pernas': 'Quadríceps', 'Braços': 'Bíceps' };
+
+  function catalog() { return window.PULSO_CATALOGO || { grupos: [], exercicios: [], figura: function () { return ''; } }; }
+
+  function slug(text) {
+    return String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+
+  /* Junta o catálogo atual com o que o usuário já tinha salvo:
+     mantém data de conclusão e exercícios personalizados (grupos antigos são convertidos). */
+  function mergeWorkouts(stored) {
+    var base = catalog().exercicios;
+    if (!base.length) { return stored; }
+    var byId = {};
+    stored.forEach(function (x) { byId[x.id] = x; });
+    var merged = base.map(function (c) {
+      var old = byId[c.id];
+      return Object.assign({}, c, { doneDate: old && old.doneDate ? old.doneDate : '' });
+    });
+    stored.forEach(function (x) {
+      if (!x.custom) { return; }
+      if (LEGACY_GROUPS[x.group]) { x.group = LEGACY_GROUPS[x.group]; }
+      merged.push(x);
+    });
+    return merged;
+  }
+
+  function exerciseCard(item) {
+    var stats = (item.series || item.reps)
+      ? '<dl class="exercise-stats"><div><dt>Séries</dt><dd>' + safe(item.series || '—') + '</dd></div><div><dt>Repetições</dt><dd>' + safe(item.reps || '—') + '</dd></div></dl>'
+      : '';
+    var doneText = item.doneDate === today() ? 'Concluído hoje ✓' : 'Marcar como concluído';
+    return '<article class="card exercise-card">' +
+      '<h4>' + safe(item.name) + '</h4>' +
+      '<p class="exercise-meta"><strong>' + safe(item.group) + '</strong> · ' + safe(item.level) + ' · ' + Number(item.duration || 0) + ' min</p>' +
+      '<p class="exercise-desc">' + safe(item.description) + '</p>' + stats +
+      '<div class="form-actions"><button class="btn btn-primary btn-small" type="button" data-done="' + safe(item.id) + '" aria-pressed="' + (item.doneDate === today()) + '">' + doneText + '</button>' +
+      (item.custom ? '<button class="btn btn-perigo btn-small" type="button" data-delete="' + safe(item.id) + '">Excluir</button>' : '') +
+      '</div></article>';
+  }
 
   function initWorkouts() {
     var list = el('lista-exercicios');
@@ -55,8 +87,28 @@
     var form = el('form-treino');
     var search = el('busca-exercicio');
     var filter = el('filtro-grupo');
-    var data = read('workouts');
-    if (!data.length) { data = exercisesDefault.slice(); save('workouts', data); }
+    var chips = el('chips-grupos');
+    var data = mergeWorkouts(read('workouts'));
+    save('workouts', data);
+    var groupNames = catalog().grupos.map(function (g) { return g.nome; });
+
+    function setChips() {
+      if (!chips) return;
+      Array.prototype.forEach.call(chips.querySelectorAll('[data-chip]'), function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.chip === (filter ? filter.value : 'Todos')));
+      });
+    }
+    if (chips) {
+      chips.innerHTML = ['Todos'].concat(groupNames).map(function (n) {
+        return '<button type="button" class="chip" data-chip="' + safe(n) + '" aria-pressed="false">' + safe(n) + '</button>';
+      }).join('');
+      chips.addEventListener('click', function (event) {
+        var b = event.target.closest('[data-chip]');
+        if (!b || !filter) return;
+        filter.value = b.dataset.chip;
+        render();
+      });
+    }
 
     function render() {
       var term = search ? search.value.trim().toLowerCase() : '';
@@ -64,11 +116,24 @@
       var visible = data.filter(function (item) {
         return (!term || item.name.toLowerCase().includes(term)) && (group === 'Todos' || item.group === group);
       });
-      list.innerHTML = visible.length ? visible.map(function (item) {
-        return '<article class="card"><h3>' + safe(item.name) + '</h3><p><strong>' + safe(item.group) + '</strong> · ' + safe(item.level) + ' · ' + Number(item.duration || 0) + ' min</p><p>' + safe(item.description) + '</p><div class="form-actions"><button class="btn btn-primary" type="button" data-done="' + safe(item.id) + '">' + (item.doneDate === today() ? 'Concluído hoje ✓' : 'Marcar como concluído') + '</button>' + (item.custom ? '<button class="btn btn-perigo" type="button" data-delete="' + safe(item.id) + '">Excluir</button>' : '') + '</div></article>';
-      }).join('') : '<p>Nenhum exercício encontrado.</p>';
+      var html = '';
+      var shown = 0;
+      groupNames.forEach(function (name) {
+        var items = visible.filter(function (x) { return x.group === name; });
+        if (!items.length) return;
+        shown++;
+        var info = catalog().grupos.filter(function (g) { return g.nome === name; })[0] || {};
+        var id = 'grupo-' + slug(name);
+        html += '<section class="muscle-group" aria-labelledby="titulo-' + id + '">' +
+          '<div class="muscle-group-head"><div class="body-figure">' + catalog().figura(name) + '</div>' +
+          '<div><h3 id="titulo-' + id + '">' + safe(name) + '</h3><p class="muscle-group-info">' + safe(info.musculos || '') + '</p>' +
+          '<p class="muscle-group-count">' + items.length + (items.length === 1 ? ' exercício' : ' exercícios') + '</p></div></div>' +
+          '<div class="card-grid exercise-grid">' + items.map(exerciseCard).join('') + '</div></section>';
+      });
+      list.innerHTML = html || '<p>Nenhum exercício encontrado. Tente outro nome ou escolha “Todos”.</p>';
       var count = el('contador-exercicios');
-      if (count) count.textContent = visible.length + ' exercício(s)';
+      if (count) count.textContent = visible.length + (visible.length === 1 ? ' exercício' : ' exercícios') + ' em ' + shown + (shown === 1 ? ' grupo' : ' grupos');
+      setChips();
       var history = el('historico-treinos-lista');
       if (history) {
         var completed = data.filter(function (x) { return x.doneDate; }).sort(function (a,b) { return b.doneDate.localeCompare(a.doneDate); }).slice(0, 8);
@@ -81,7 +146,12 @@
       if (done) {
         var item = data.find(function (x) { return x.id === done.dataset.done; });
         if (item) item.doneDate = item.doneDate === today() ? '' : today();
-        save('workouts', data); render();
+        save('workouts', data);
+        var y = window.scrollY;
+        render();
+        window.scrollTo(window.scrollX, y);
+        var again = list.querySelector('[data-done="' + done.dataset.done + '"]');
+        if (again) again.focus({ preventScroll: true });
       }
       if (del) { data = data.filter(function (x) { return x.id !== del.dataset.delete; }); save('workouts', data); render(); }
     });
@@ -94,8 +164,10 @@
       var level = el('treino-nivel').value;
       var duration = Number(el('treino-duracao').value);
       var description = el('treino-descricao').value.trim();
+      var series = el('treino-series') ? el('treino-series').value.trim() : '';
+      var reps = el('treino-reps') ? el('treino-reps').value.trim() : '';
       if (!name || !duration || duration < 1 || duration > 240) { status('treino-status', 'Preencha o nome e uma duração entre 1 e 240 minutos.', true); return; }
-      data.push({ id: 'custom-' + Date.now(), name: name, group: group, level: level, duration: duration, description: description || 'Exercício personalizado.', custom: true });
+      data.push({ id: 'custom-' + Date.now(), name: name, group: group, level: level, duration: duration, series: series, reps: reps, description: description || 'Exercício personalizado.', custom: true });
       if (!save('workouts', data)) { status('treino-status', 'Não foi possível salvar neste navegador.', true); return; }
       form.reset(); status('treino-status', 'Exercício adicionado com sucesso.'); render();
     });

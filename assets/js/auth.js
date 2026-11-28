@@ -127,8 +127,9 @@
     return !primeiro;
   }
   function mostrarStatus(el, tipo, texto) {
-    el.className = 'status alert alert-' + (tipo === 'erro' ? 'erro' : 'ok');
-    el.textContent = (tipo === 'erro' ? 'Erro: ' : 'Sucesso: ') + texto;
+    var rotulos = { erro: 'Erro: ', ok: 'Sucesso: ', info: 'Aviso: ' };
+    el.className = 'status alert alert-' + (rotulos[tipo] ? tipo : 'ok');
+    el.textContent = (rotulos[tipo] || 'Sucesso: ') + texto;
   }
   function limparStatus(el) { el.className = 'status'; el.textContent = ''; }
 
@@ -219,6 +220,45 @@
     });
   }
 
+  /* Recuperação de senha: SOMENTE a interface.
+     Não existe servidor nem serviço de e-mail, então nada é enviado e a senha não é alterada.
+     Para a integração real, veja a seção "Recuperação de senha" do README.md. */
+  function iniciarRecuperacao() {
+    var form = document.getElementById('form-recuperar');
+    var status = document.getElementById('recuperar-status');
+    var email = document.getElementById('recuperar-email');
+    var botao = form.querySelector('button[type="submit"]');
+    var etapas = Array.prototype.slice.call(document.querySelectorAll('[data-etapa]'));
+    limparErroAoDigitar(form);
+
+    function marcarEtapa(numero, estado) {
+      etapas.forEach(function (li) {
+        var n = Number(li.getAttribute('data-etapa'));
+        var texto = li.querySelector('.etapa-estado');
+        if (n < numero) { texto.textContent = 'concluída'; li.removeAttribute('aria-current'); }
+        else if (n === numero) { texto.textContent = estado; li.setAttribute('aria-current', 'step'); }
+        else { texto.textContent = 'pendente'; li.removeAttribute('aria-current'); }
+      });
+    }
+    marcarEtapa(1, 'em andamento');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      limparStatus(status);
+      if (!validar([[email, validarEmail]])) { marcarEtapa(1, 'corrija o e-mail'); return; }
+
+      botao.disabled = true;
+      marcarEtapa(2, 'em andamento');
+      mostrarStatus(status, 'info', 'Verificando o formato do e-mail...');
+
+      setTimeout(function () {
+        marcarEtapa(3, 'indisponível');
+        mostrarStatus(status, 'info', 'Nenhum e-mail foi enviado e a senha não foi alterada. Este projeto acadêmico não tem servidor de autenticação; a recuperação por e-mail será ativada em uma versão futura. Se você ainda tem acesso a este navegador, crie outra conta de demonstração.');
+        botao.disabled = false;
+      }, 900);
+    });
+  }
+
   function iniciarPerfil() {
     var u = usuarioAtual();
     var aviso = document.getElementById('aviso-login');
@@ -302,5 +342,6 @@
       iniciarCadastro();
     }
     if (document.getElementById('area-perfil')) { iniciarPerfil(); }
+    if (document.getElementById('form-recuperar')) { iniciarRecuperacao(); }
   });
 })();

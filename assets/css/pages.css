@@ -123,3 +123,127 @@ main > .container { padding-bottom: 1rem; }
 @media (min-width: 768px) {
   .profile-grid { grid-template-columns: 1fr 1.5fr; align-items: start; }
 }
+
+/* ===== Alerta informativo (recuperação de senha) ===== */
+.alert-info { border-color: var(--cor-destaque); color: var(--cor-texto); }
+.alert-info::before { content: "ℹ "; color: var(--cor-destaque); }
+
+.field textarea, .field input[type="search"] { width: 100%; }
+.field textarea {
+  min-height: 120px; padding: 0.6rem 0.75rem; background: var(--cor-fundo); color: var(--cor-texto);
+  border: 2px solid var(--cor-texto-suave); border-radius: 8px; font: inherit;
+}
+
+/* Login: link "Esqueci minha senha" */
+.field-aux { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-bottom: 0.5rem; }
+.field-aux .check { margin-bottom: 0; }
+.link-aux { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+
+/* Etapas da recuperação */
+.etapas { display: grid; gap: 0.5rem; margin: 1rem 0 1.5rem; padding: 0; counter-reset: etapa; }
+.etapas li {
+  counter-increment: etapa; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline;
+  padding: 0.6rem 0.9rem; border: 1px solid var(--cor-borda); border-left-width: 4px; border-radius: 8px; color: var(--cor-texto-suave);
+}
+.etapas li::before { content: counter(etapa) "."; font-weight: 800; }
+.etapas li[aria-current="step"] { border-color: var(--cor-destaque); color: var(--cor-texto); font-weight: 700; }
+.etapa-estado { margin-left: auto; font-size: 0.875rem; font-weight: 600; }
+
+/* ===== Treinos por grupo muscular ===== */
+.field-hint-inline { margin: 0 0 1rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.25rem 0 1rem; }
+.chip {
+  min-height: 44px; padding: 0.4rem 1rem; background: transparent; color: var(--cor-texto);
+  border: 2px solid var(--cor-borda); border-radius: 999px; font: inherit; font-weight: 600; cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+}
+@media (hover: hover) and (pointer: fine) { .chip:hover { border-color: var(--cor-destaque); transform: translateY(-1px); } }
+.chip:active { transform: scale(0.96); }
+.chip[aria-pressed="true"] { background: var(--cor-destaque); color: var(--cor-texto-botao); border-color: var(--cor-destaque); }
+.chip[aria-pressed="true"]::before { content: "✓ "; }   /* não depende só de cor */
+
+.muscle-group { margin-top: 2rem; }
+.muscle-group:first-child { margin-top: 1rem; }
+.muscle-group-head { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--cor-borda); }
+.muscle-group-head h3 { margin: 0; font-size: 1.5rem; }
+.muscle-group-info, .muscle-group-count { margin: 0.15rem 0 0; color: var(--cor-texto-suave); }
+.muscle-group-count { font-weight: 700; color: var(--cor-destaque); }
+.body-figure { flex: none; width: 112px; padding: 0.5rem; background: var(--cor-fundo); border: 1px solid var(--cor-borda); border-radius: var(--raio); }
+.body-svg { display: block; width: 100%; height: auto; }
+.body-base { fill: var(--cor-texto-suave); opacity: 0.3; }
+.body-hl { fill: var(--cor-destaque); }
+.body-svg text { fill: var(--cor-texto-suave); font-size: 16px; font-weight: 600; font-family: inherit; }
+
+.exercise-card h4 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+.exercise-card p { flex: none; }
+.exercise-card .exercise-desc { flex: 1; }
+.exercise-meta { margin-bottom: 0.5rem; font-size: 0.9rem; }
+.exercise-meta strong { color: var(--cor-destaque); }
+.exercise-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.25rem 0 1rem; }
+.exercise-stats > div { padding: 0.5rem 0.75rem; background: var(--cor-fundo); border: 1px solid var(--cor-borda); border-radius: 8px; }
+.exercise-stats dt { color: var(--cor-texto-suave); font-size: 0.8125rem; }
+.exercise-stats dd { margin: 0; font-weight: 700; }
+.timer-display { font-size: 2.5rem; font-weight: 800; }
+
+@media (min-width: 768px) { .body-figure { width: 140px; } }
+
+/* ===== Acabamento (v3) ===== */
+.card-grid + .panel, .card-grid + h2, .card-grid + p { margin-top: 1.5rem; }
+.card p[id] { font-size: 1.5rem; font-weight: 800; line-height: 1.2; color: var(--cor-texto); }
+
+
+/* ===== Instruções dos exercícios: mais claras e fáceis de ler ===== */
+.exercise-card h4 { font-size: 1.25rem; color: var(--cor-texto); }
+.exercise-card .exercise-meta { color: var(--cor-texto-suave); font-size: 0.9375rem; }
+.exercise-card p.exercise-desc {
+  margin: 0.25rem 0 1.1rem; padding-left: 0.85rem; border-left: 3px solid var(--cor-destaque);
+  color: var(--cor-texto-instrucao); font-size: 1.0625rem; line-height: 1.65;
+}
+[data-contrast="high"] .exercise-card p.exercise-desc { color: var(--cor-texto); }
+
+/* ===== Animações de interação (v4) ===== */
+.panel { transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .panel:hover { border-color: var(--cor-destaque); box-shadow: var(--sombra-hover); }
+  .field:hover label { color: var(--cor-destaque); }
+  .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--cor-destaque); }
+  .tab:hover { border-bottom-color: var(--cor-borda); }
+  .check:hover { color: var(--cor-destaque); }
+  .body-figure:hover { transform: scale(1.04); }
+  .avatar:hover { transform: scale(1.06); }
+  .nav-list a:hover { border-bottom-color: var(--cor-borda); }
+}
+.field label, .check { transition: color 0.2s ease; }
+.field input, .field select, .field textarea { transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--cor-destaque); box-shadow: 0 0 0 3px rgba(163, 230, 181, 0.28); }
+.field input[aria-invalid="true"]:focus { border-color: var(--cor-erro); box-shadow: 0 0 0 3px rgba(255, 180, 171, 0.28); }
+.tab { transition: color 0.2s ease, border-color 0.2s ease; }
+.body-figure, .avatar { transition: transform 0.25s ease; }
+
+/* Listas de histórico (alimentação, peso e treinos): linhas com feedback */
+.panel ul > li {
+  display: flow-root; margin-bottom: 0.5rem; padding: 0.7rem 0.9rem;
+  background: var(--cor-fundo); border: 1px solid var(--cor-borda); border-radius: 10px;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+  animation: pulso-item-in 0.3s ease both;
+}
+.panel ul > li .btn { float: right; min-height: 40px; margin: -0.2rem 0 0 0.75rem; }
+.panel ul > li:active { background: var(--cor-superficie-hover); }
+@media (hover: hover) and (pointer: fine) {
+  .panel ul > li:hover { border-color: var(--cor-destaque); background: var(--cor-superficie-hover); transform: translateX(3px); }
+}
+@keyframes pulso-item-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Mensagens de status entram suavemente */
+.status.alert { animation: pulso-status-in 0.3s ease both; }
+@keyframes pulso-status-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* Números dos cards (peso, calorias, treinos) */
+.card p[id] { transition: color 0.2s ease; }
+.card:hover p[id] { color: var(--cor-destaque); }
+@media (prefers-reduced-motion: reduce) {
+  .panel ul > li:hover, .body-figure:hover, .avatar:hover { transform: none !important; }
+}
+.exercise-card p.exercise-desc { flex: none; }
+.exercise-card .exercise-stats { margin-top: auto; }
+.exercise-card .exercise-desc + .exercise-stats, .exercise-card .exercise-desc + .form-actions { margin-top: auto; }

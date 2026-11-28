@@ -78,6 +78,7 @@ body { overflow-wrap: break-word; }
 
   .card-grid { grid-template-columns: repeat(2, 1fr); }
   .card-grid .card:last-child { grid-column: 1 / -1; }
+  .exercise-grid .card:last-child { grid-column: auto; }
 
   .site-footer { margin-top: 3rem; }
   .footer-inner { grid-template-columns: repeat(2, 1fr); }
@@ -96,3 +97,24 @@ body { overflow-wrap: break-word; }
   .footer-links a { display: inline-block; min-height: 0; }
 }
 /* PULSO V2.0 — republicação */
+
+/* ===== Acabamento do cabeçalho (v3) ===== */
+/* Celular: logo | Entrar | tema | menu na mesma linha; acessibilidade logo abaixo */
+@media (max-width: 767px) {
+  .header-actions { display: contents; }
+  .header-cta { order: 2; }
+  .theme-toggle { order: 3; }
+  .js .nav-toggle { order: 4; }
+  .accessibility-controls { order: 5; flex: 1 0 100%; justify-content: space-between; margin-top: 0; }
+  .accessibility-controls .accessibility-btn { flex: 1 1 0; padding-inline: 0.4rem; }
+  .main-nav { order: 6; }
+  .logo { margin-right: auto; }
+}
+/* Tablet e desktop: barra de ações compacta, alinhada à direita, em uma só linha */
+@media (min-width: 768px) {
+  .header-actions { flex-basis: 100%; flex-wrap: nowrap; justify-content: flex-end; margin-left: auto; }
+  .accessibility-controls { order: -1; flex: 0 0 auto; width: auto; margin: 0 0.75rem 0 0; }
+}
+/* Início: o bloco de apresentação alinha com o resto da página */
+.hero-inner { max-width: var(--largura-max); }
+.pulse-line { max-width: 900px; }
