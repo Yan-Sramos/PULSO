@@ -305,3 +305,17 @@ main > .container { padding-bottom: 1rem; }
 @media (prefers-reduced-motion: reduce) {
   .exercise-card:hover, .body-figure:hover { transform: none !important; }
 }
+
+
+/* Acessibilidade: desativa também animações de entrada quando o usuário reduz movimento */
+@media (prefers-reduced-motion: reduce) {
+  .panel ul > li,
+  .status.alert {
+    animation: none !important;
+  }
+  .chip:hover,
+  .exercise-card:hover,
+  .panel ul > li:hover {
+    transform: none !important;
+  }
+}
