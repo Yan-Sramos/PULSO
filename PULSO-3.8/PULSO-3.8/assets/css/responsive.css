@@ -1,0 +1,120 @@
+/* 1. CELULAR (base: 320px a 479px) */
+body { overflow-wrap: break-word; }
+
+.container { padding-inline: 1rem; }
+.header-inner { gap: 0.5rem 0.75rem; }
+.header-actions .btn-small { padding-inline: 0.85rem; }
+.logo { font-size: 1.25rem; margin-right: auto; }
+
+.hero { padding-block: 2.5rem 2rem; }
+.hero-actions { flex-direction: column; }
+.hero-actions .btn { width: 100%; }
+.pulse-line { margin-top: 2rem; height: 56px; }
+
+.section { padding-block: 2.5rem; }
+.card-grid { grid-template-columns: 1fr; }
+
+.cta-panel { padding: 1.5rem 1.25rem; }
+.cta-panel .btn { width: 100%; }
+
+.site-footer { margin-top: 2rem; }
+.footer-inner { grid-template-columns: 1fr; }
+.footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* 2. MENU HAMBÚRGUER (somente até 767px) */
+@media (max-width: 767px) {
+  /* Ordem visual: logo | Entrar + tema | botão do menu, e a lista abaixo */
+  .logo { order: 1; }
+  .header-actions { order: 2; }
+  .js .nav-toggle { order: 3; display: inline-flex; }
+  .main-nav { order: 4; flex-basis: 100%; }
+
+  /* Sem JavaScript, os links continuam visíveis */
+  .js .main-nav { display: none; }
+  .js .main-nav.is-open { display: block; }
+
+  .nav-list {
+    flex-direction: column;
+    gap: 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--cor-borda);
+  }
+  .nav-list a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 0;
+    border-left: 3px solid transparent;
+  }
+  .nav-list a[aria-current="page"] { border-left-color: var(--cor-destaque); }
+}
+
+/* Telas muito estreitas (até 359px) */
+@media (max-width: 359px) {
+  .logo-icon { display: none; }
+}
+
+/* 3. A PARTIR DE 480px */
+@media (min-width: 480px) {
+  .container { padding-inline: 1.25rem; }
+  .header-actions .btn-small { padding-inline: 1.1rem; }
+  .logo { font-size: 1.5rem; }
+  .hero { padding-block: 3rem 2.5rem; }
+  .hero-actions { flex-direction: row; }
+  .hero-actions .btn,
+  .cta-panel .btn { width: auto; }
+  .cta-panel { padding: 2rem 1.5rem; }
+}
+
+/* 4. A PARTIR DE 768px (tablets) */
+@media (min-width: 768px) {
+  .header-inner { gap: 0.75rem 1.5rem; }
+  .nav-toggle { display: none; }
+
+  .hero { padding-block: 4rem 3rem; }
+  .pulse-line { height: 70px; max-width: 720px; }
+  .section { padding-block: 3rem; }
+
+  .card-grid { grid-template-columns: repeat(2, 1fr); }
+  .card-grid .card:last-child { grid-column: 1 / -1; }
+  .exercise-grid .card:last-child { grid-column: auto; }
+
+  .site-footer { margin-top: 3rem; }
+  .footer-inner { grid-template-columns: repeat(2, 1fr); }
+  .footer-note { grid-column: 1 / -1; }
+}
+
+/* 5. A PARTIR DE 1024px (desktop) */
+@media (min-width: 1024px) {
+  .pulse-line { height: 80px; max-width: none; }
+
+  .card-grid { grid-template-columns: repeat(3, 1fr); }
+  .card-grid .card:last-child { grid-column: auto; }
+
+  .footer-inner { grid-template-columns: repeat(3, 1fr); }
+  .footer-note { grid-column: auto; }
+  .footer-links a { display: inline-block; min-height: 0; }
+}
+/* PULSO V2.0 — republicação */
+
+/* ===== Acabamento do cabeçalho (v3) ===== */
+/* Celular: logo | Entrar | tema | menu na mesma linha; acessibilidade logo abaixo */
+@media (max-width: 767px) {
+  .header-actions { display: contents; }
+  .header-cta { order: 2; }
+  .theme-toggle { order: 3; }
+  .js .nav-toggle { order: 4; }
+  .accessibility-controls { order: 5; flex: 1 0 100%; justify-content: space-between; margin-top: 0; }
+  .accessibility-controls .accessibility-btn { flex: 1 1 0; padding-inline: 0.4rem; }
+  .main-nav { order: 6; }
+  .logo { margin-right: auto; }
+}
+/* Tablet e desktop: barra de ações compacta, alinhada à direita, em uma só linha */
+@media (min-width: 768px) {
+  .header-actions { flex-basis: 100%; flex-wrap: nowrap; justify-content: flex-end; margin-left: auto; }
+  .accessibility-controls { order: -1; flex: 0 0 auto; width: auto; margin: 0 0.75rem 0 0; }
+}
+/* Início: o bloco de apresentação alinha com o resto da página */
+.hero-inner { max-width: var(--largura-max); }
+.pulse-line { max-width: 900px; }
