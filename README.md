@@ -12,7 +12,7 @@ A plataforma reúne recursos voltados para o bem-estar e a evolução pessoal, p
 - **Progresso:** registro de peso e acompanhamento da evolução física.
 - **Perfil:** gerenciamento das informações e dos objetivos pessoais.
 - **Recuperação de senha:** tela `recuperar-senha.html` (somente interface; veja a seção abaixo).
-- **Acessibilidade:** controles para aumentar ou diminuir o tamanho da fonte e ativar o alto contraste.
+- **Acessibilidade:** botão fixo que abre um painel para mudar o tamanho da letra, ativar alto contraste, reduzir animações e restaurar o padrão.
 - **Carrossel de imagens:** 4 fotos com passagem automática em loop (6 s, transição suave), setas, botões numerados e botão de pausar/retomar. Quem tem `prefers-reduced-motion` ativo começa com o carrossel pausado. A troca de foto usa fade com zoom suave e a legenda sobe ao aparecer (desligado com `prefers-reduced-motion`). As fotos vêm do Unsplash; para trocar uma, altere o `src` e o `alt` em `index.html`.
 - **Personalização:** opções de aparência e navegação para melhorar a experiência do usuário.
 
